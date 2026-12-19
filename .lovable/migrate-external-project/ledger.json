@@ -1,5 +1,5 @@
 [
-  {"capability":"code","source":"Flask app.py + static JS/CSS + Jinja template","outcome":"rebuilt as TanStack Start routes and server functions","status":"in_progress","next_action":"verify in browser"},
+  {"capability":"code","source":"Flask app.py + static JS/CSS + Jinja template","outcome":"rebuilt as TanStack Start routes and server functions","status":"verified","next_action":"none"},
   {"capability":"schema","source":"SQLite tables links, activity; settings.local.json","outcome":"migrate to Lovable Cloud tables links, activity, user_settings, discord_webhooks","status":"migrated","next_action":"none"},
   {"capability":"records","source":"data/ folder empty in archive","outcome":"no records to import","status":"not_applicable","next_action":"none"},
   {"capability":"auth identities","source":"none (local single-user tool)","outcome":"new sign-in added; data scoped per account","status":"in_progress","next_action":"user to confirm access choice"},
@@ -10,7 +10,7 @@
   {"capability":"callbacks/webhooks","source":"none inbound","outcome":"none","status":"not_applicable","next_action":"none"},
   {"capability":"schedules","source":"none","outcome":"none","status":"not_applicable","next_action":"none"},
   {"capability":"secrets","source":"Discord webhook in settings.local.json (not in archive)","outcome":"stored per user in a server-only table","status":"migrated","next_action":"user re-enters it"},
-  {"capability":"exports","source":"/api/export csv|txt|json, activity json","outcome":"generated in the browser from server data","status":"in_progress","next_action":"verify"},
+  {"capability":"exports","source":"/api/export csv|txt|json, activity json","outcome":"generated in the browser from server data","status":"verified","next_action":"none"},
   {"capability":"cutover","source":"local only","outcome":"publish from Lovable","status":"pending","next_action":"user publishes"},
   {"capability":"verification","source":"-","outcome":"-","status":"pending","next_action":"browser checks"}
 ]

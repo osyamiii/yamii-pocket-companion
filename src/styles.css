@@ -176,8 +176,6 @@ body {
 /* ── Layout ─────────────────────────────────────────── */
 
 .app {
-  display: grid;
-  grid-template-columns: var(--sidebar-w) 1fr;
   min-height: 100dvh;
 }
 
@@ -202,9 +200,9 @@ body {
 
 .logo-ascii {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 8px;
   line-height: 1.15;
-  letter-spacing: 0.5px;
+  letter-spacing: 0;
   color: var(--text);
   white-space: pre;
   user-select: none;
@@ -1046,7 +1044,6 @@ table.data tr:hover td {
   .card-actions .btn { flex: 1 1 0; }
   .card-meta { flex-wrap: wrap; gap: 4px var(--s-4); }
   .summary-grid { grid-template-columns: 1fr; }
-  .logo-ascii { font-size: 8px; }
   .settings-grid { max-width: none; }
 }
 }

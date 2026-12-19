@@ -19,7 +19,12 @@ type Mode = "signin" | "signup" | "forgot";
 
 function GoogleLogo() {
   return (
-    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="size-[18px]">
+    <svg
+      aria-hidden="true"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      className="size-[18px]"
+    >
       <path
         fill="#4285F4"
         d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
@@ -103,7 +108,8 @@ function AuthPage() {
     }
   }
 
-  const title = mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Reset password";
+  const title =
+    mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Reset password";
 
   return (
     <main className="auth-wrap">
@@ -148,8 +154,17 @@ function AuthPage() {
               />
             </div>
           )}
-          <button className="btn btn-primary" type="submit" disabled={busy} style={{ width: "100%" }}>
-            {mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset link"}
+          <button
+            className="btn btn-primary"
+            type="submit"
+            disabled={busy}
+            style={{ width: "100%" }}
+          >
+            {mode === "signin"
+              ? "Sign in"
+              : mode === "signup"
+                ? "Create account"
+                : "Send reset link"}
           </button>
         </form>
 

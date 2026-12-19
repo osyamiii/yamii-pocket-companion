@@ -118,13 +118,25 @@ function Settings() {
         <div className="setting-block">
           <h3>Export</h3>
           <div className="form-actions">
-            <button className="btn" disabled={exporting} onClick={() => void runExport("csv", "ALL")}>
+            <button
+              className="btn"
+              disabled={exporting}
+              onClick={() => void runExport("csv", "ALL")}
+            >
               All CSV
             </button>
-            <button className="btn" disabled={exporting} onClick={() => void runExport("json", "ALL")}>
+            <button
+              className="btn"
+              disabled={exporting}
+              onClick={() => void runExport("json", "ALL")}
+            >
               All JSON
             </button>
-            <button className="btn" disabled={exporting} onClick={() => void runExport("csv", "VALID")}>
+            <button
+              className="btn"
+              disabled={exporting}
+              onClick={() => void runExport("csv", "VALID")}
+            >
               Valid only
             </button>
             <button

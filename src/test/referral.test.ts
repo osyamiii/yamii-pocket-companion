@@ -31,7 +31,9 @@ describe("classifyResponse", () => {
   });
 
   it("marks INVALID only when the official message is on the page", () => {
-    expect(classifyResponse(200, "Ce lien de parrainage\n n'est plus valide.").status).toBe("INVALID");
+    expect(classifyResponse(200, "Ce lien de parrainage\n n'est plus valide.").status).toBe(
+      "INVALID",
+    );
     expect(classifyResponse(200, "This referral link is no longer valid").status).toBe("INVALID");
   });
 

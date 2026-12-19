@@ -13,7 +13,10 @@ import { refreshData } from "@/lib/yamii.queries";
 
 export const Route = createFileRoute("/_authenticated/verification")({
   head: () =>
-    pageHead("Verification", "Controlled sequential checks of referral links, explicit signals only."),
+    pageHead(
+      "Verification",
+      "Controlled sequential checks of referral links, explicit signals only.",
+    ),
   component: Verification,
 });
 
@@ -90,14 +93,19 @@ function Verification() {
         <div className="panel-header">
           <span>Batch Check</span>
           <span role="status">
-            {running ? (progress ? `Running ${progress.done}/${progress.total}` : "Running…") : "Idle"}
+            {running
+              ? progress
+                ? `Running ${progress.done}/${progress.total}`
+                : "Running…"
+              : "Idle"}
           </span>
         </div>
         <div className="panel-body">
           <p style={{ fontSize: 13, color: "var(--text-dim)", marginBottom: 16, lineHeight: 1.6 }}>
-            Checks run sequentially with a delay, up to {MAX_BATCH} links per run. A HTTP 200 response
-            alone never marks a link as VALID. Only an explicit invalidity message produces INVALID.
-            Everything else remains UNKNOWN or ERROR. Keep this page open while a run is in progress.
+            Checks run sequentially with a delay, up to {MAX_BATCH} links per run. A HTTP 200
+            response alone never marks a link as VALID. Only an explicit invalidity message produces
+            INVALID. Everything else remains UNKNOWN or ERROR. Keep this page open while a run is in
+            progress.
           </p>
           <div className="form-actions">
             <button className="btn btn-primary" disabled={running} onClick={() => void run()}>

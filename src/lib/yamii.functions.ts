@@ -20,10 +20,6 @@ import { checkEmbed, checkUrl, postDiscord, readWebhook, writeWebhook } from "./
 
 type Db = SupabaseClient<Database>;
 
-function authed(method: "GET" | "POST") {
-  return createServerFn({ method }).middleware([requireSupabaseAuth]);
-}
-
 function fail(scope: string, error: { message: string }): never {
   console.error(scope, error.message);
   throw new Error("Une erreur est survenue. Réessayez.");
@@ -70,15 +66,24 @@ const statsSchema = z.object({
   activity_count: z.number(),
 });
 
-export const getStats = authed("GET").handler(async ({ context }) => {
-  const { data, error } = await context.supabase.rpc("get_link_stats");
-  if (error) fail("getStats", error);
-  return statsSchema.parse(data);
-});
+export const getStats = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase.rpc("get_link_stats");
+    if (error) fail("getStats", error);
+    return statsSchema.parse(data);
+  });
 
 // ── Links ───────────────────────────────────────────────
 
-const SORTS = ["added_desc", "added_asc", "checked_desc", "checked_asc", "code_asc", "status"] as const;
+const SORTS = [
+  "added_desc",
+  "added_asc",
+  "checked_desc",
+  "checked_asc",
+  "code_asc",
+  "status",
+] as const;
 
 const listLinksInput = z.object({
   status: z.string().optional(),
@@ -88,7 +93,8 @@ const listLinksInput = z.object({
   limit: z.number().int().min(1).max(1000).default(50),
 });
 
-export const listLinks = authed("GET")
+export const listLinks = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d) => listLinksInput.parse(d))
   .handler(async ({ data, context }) => {
     let query = context.supabase
@@ -127,7 +133,8 @@ export const listLinks = authed("GET")
     return rows.map((r) => ({ ...r, status: asStatus(r.status) }));
   });
 
-export const importLinks = authed("POST")
+export const importLinks = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ text: z.string().max(200_000) }).parse(d))
   .handler(async ({ data, context }) => {
     const pairs = extractFromText(data.text).slice(0, MAX_IMPORT);
@@ -143,14 +150,20 @@ export const importLinks = authed("POST")
     const added = inserted.length;
     const duplicates = pairs.length - added;
     if (added) {
-      await logActivity(context.supabase, "IMPORT", `${added} lien(s) ajouté(s)`, `duplicates=${duplicates}`);
+      await logActivity(
+        context.supabase,
+        "IMPORT",
+        `${added} lien(s) ajouté(s)`,
+        `duplicates=${duplicates}`,
+      );
     }
     return { added, duplicates };
   });
 
 const idInput = z.object({ id: z.number().int().positive() });
 
-export const deleteLink = authed("POST")
+export const deleteLink = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d) => idInput.parse(d))
   .handler(async ({ data, context }) => {
     const { data: removed, error } = await context.supabase
@@ -165,7 +178,8 @@ export const deleteLink = authed("POST")
     return { ok: true };
   });
 
-export const clearLinks = authed("POST")
+export const clearLinks = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ confirm: z.literal("DELETE_ALL") }).parse(d))
   .handler(async ({ context }) => {
     const { count, error } = await context.supabase
@@ -177,7 +191,8 @@ export const clearLinks = authed("POST")
     return { deleted: count ?? 0 };
   });
 
-export const resetAll = authed("POST")
+export const resetAll = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ confirm: z.literal("RESET_ALL") }).parse(d))
   .handler(async ({ context }) => {
     const links = await context.supabase.from("links").delete().eq("user_id", context.userId);
@@ -190,18 +205,21 @@ export const resetAll = authed("POST")
 
 // ── Verification ────────────────────────────────────────
 
-export const getPendingIds = authed("GET").handler(async ({ context }) => {
-  const { data, error } = await context.supabase
-    .from("links")
-    .select("id")
-    .in("status", ["PENDING", "ERROR"])
-    .order("id", { ascending: true })
-    .limit(MAX_BATCH);
-  if (error) fail("getPendingIds", error);
-  return data.map((r) => r.id);
-});
+export const getPendingIds = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("links")
+      .select("id")
+      .in("status", ["PENDING", "ERROR"])
+      .order("id", { ascending: true })
+      .limit(MAX_BATCH);
+    if (error) fail("getPendingIds", error);
+    return data.map((r) => r.id);
+  });
 
-export const checkLink = authed("POST")
+export const checkLink = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d) => idInput.parse(d))
   .handler(async ({ data, context }) => {
     const db = context.supabase;
@@ -256,7 +274,8 @@ const activityInput = z.object({
   limit: z.number().int().min(1).max(1000).default(80),
 });
 
-export const listActivity = authed("GET")
+export const listActivity = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d) => activityInput.parse(d))
   .handler(async ({ data, context }) => {
     let query = context.supabase
@@ -273,12 +292,14 @@ export const listActivity = authed("GET")
 
 // ── Settings / Discord ──────────────────────────────────
 
-export const getSettings = authed("GET").handler(async ({ context }) => {
-  const settings = await readSettings(context.supabase);
-  const webhook = await readWebhook(context.userId);
-  // The webhook itself is never returned.
-  return { ...settings, discord_configured: Boolean(webhook) };
-});
+export const getSettings = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const settings = await readSettings(context.supabase);
+    const webhook = await readWebhook(context.userId);
+    // The webhook itself is never returned.
+    return { ...settings, discord_configured: Boolean(webhook) };
+  });
 
 const settingsInput = z.object({
   page_size: z.number().optional(),
@@ -296,7 +317,8 @@ function prefsPatch(data: z.infer<typeof settingsInput>) {
   };
 }
 
-export const updateSettings = authed("POST")
+export const updateSettings = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d) => settingsInput.parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase
@@ -315,7 +337,8 @@ const discordInput = settingsInput.extend({
   clear: z.boolean().optional(),
 });
 
-export const setDiscord = authed("POST")
+export const setDiscord = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d) => discordInput.parse(d))
   .handler(async ({ data, context }) => {
     const current = await readSettings(context.supabase);
@@ -353,17 +376,19 @@ export const setDiscord = authed("POST")
     return { discord_enabled: enabled, discord_configured: configured };
   });
 
-export const testDiscord = authed("POST").handler(async ({ context }) => {
-  const webhook = await readWebhook(context.userId);
-  if (!webhook || !validDiscordWebhook(webhook)) {
-    throw new Error("Aucun webhook valide enregistré.");
-  }
-  const ok = await postDiscord(webhook, {
-    username: "YAMII",
-    content: "`YAMII V4` · Test de connexion Discord réussi.",
-    allowed_mentions: { parse: [] },
+export const testDiscord = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const webhook = await readWebhook(context.userId);
+    if (!webhook || !validDiscordWebhook(webhook)) {
+      throw new Error("Aucun webhook valide enregistré.");
+    }
+    const ok = await postDiscord(webhook, {
+      username: "YAMII",
+      content: "`YAMII V4` · Test de connexion Discord réussi.",
+      allowed_mentions: { parse: [] },
+    });
+    if (!ok) throw new Error("Discord a refusé le test. Vérifiez le webhook.");
+    await logActivity(context.supabase, "DISCORD", "Test de notification réussi");
+    return { ok: true };
   });
-  if (!ok) throw new Error("Discord a refusé le test. Vérifiez le webhook.");
-  await logActivity(context.supabase, "DISCORD", "Test de notification réussi");
-  return { ok: true };
-});

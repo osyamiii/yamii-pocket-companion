@@ -1,4 +1,9 @@
-import { useInfiniteQuery, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
@@ -220,9 +225,7 @@ function Referrals() {
               key={f}
               className={`filter-btn${status === f ? " active" : ""}`}
               aria-pressed={status === f}
-              onClick={() =>
-                void navigate({ to: ".", search: (prev) => ({ ...prev, status: f }) })
-              }
+              onClick={() => void navigate({ to: ".", search: (prev) => ({ ...prev, status: f }) })}
             >
               {f === "ALL" ? "All" : f.charAt(0) + f.slice(1).toLowerCase()}
             </button>
@@ -268,7 +271,11 @@ function Referrals() {
           <button className="btn btn-sm" disabled={exporting} onClick={() => void runExport("txt")}>
             TXT
           </button>
-          <button className="btn btn-sm" disabled={exporting} onClick={() => void runExport("json")}>
+          <button
+            className="btn btn-sm"
+            disabled={exporting}
+            onClick={() => void runExport("json")}
+          >
             JSON
           </button>
         </div>

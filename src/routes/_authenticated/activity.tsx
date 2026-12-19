@@ -22,8 +22,7 @@ export const Route = createFileRoute("/_authenticated/activity")({
   },
   loaderDeps: ({ search }) => ({ type: asType(search.type) }),
   head: () => pageHead("Activity", "Persistent event log of imports, checks and changes."),
-  loader: ({ context, deps }) =>
-    context.queryClient.ensureQueryData(activityQuery(deps.type, 100)),
+  loader: ({ context, deps }) => context.queryClient.ensureQueryData(activityQuery(deps.type, 100)),
   component: Activity,
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,

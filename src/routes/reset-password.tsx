@@ -67,7 +67,12 @@ function ResetPassword() {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
-            <button className="btn btn-primary" type="submit" disabled={busy} style={{ width: "100%" }}>
+            <button
+              className="btn btn-primary"
+              type="submit"
+              disabled={busy}
+              style={{ width: "100%" }}
+            >
               Save password
             </button>
           </form>
