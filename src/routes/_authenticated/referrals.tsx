@@ -22,7 +22,7 @@ import {
 import { exportLinks, type ExportFormat } from "@/lib/download";
 import { errorMessage, fmtDate } from "@/lib/format";
 import { pageHead } from "@/lib/head";
-import { checkLink, deleteLink, importLinks, listLinks } from "@/lib/yamii.functions";
+import { checkLink, deleteLink, importLinks, listLinks, markLink } from "@/lib/yamii.functions";
 import { refreshData, settingsQuery } from "@/lib/yamii.queries";
 
 const FILTERS = ["ALL", "PENDING", "VALID", "INVALID", "UNKNOWN", "ERROR"] as const;
@@ -111,6 +111,7 @@ function Referrals() {
   const importFn = useServerFn(importLinks);
   const deleteFn = useServerFn(deleteLink);
   const checkFn = useServerFn(checkLink);
+  const markFn = useServerFn(markLink);
 
   const importMutation = useMutation({
     mutationFn: (value: string) => importFn({ data: { text: value } }),
@@ -141,6 +142,15 @@ function Referrals() {
     },
     onError: (e) => toast.error(errorMessage(e)),
     onSettled: () => setCheckingId(null),
+  });
+
+  const markMutation = useMutation({
+    mutationFn: (v: { id: number; valid: boolean }) => markFn({ data: v }),
+    onSuccess: async (_r, v) => {
+      toast(v.valid ? "Marked valid" : "Moved back to unknown");
+      await refreshData(queryClient);
+    },
+    onError: (e) => toast.error(errorMessage(e)),
   });
 
   function askDelete(id: number, code: string) {
@@ -340,6 +350,16 @@ function Referrals() {
                         >
                           ✓
                         </button>
+                        {l.status === "UNKNOWN" && (
+                          <button
+                            className="icon-btn"
+                            title="Mark valid"
+                            aria-label={`Mark ${l.code} valid`}
+                            onClick={() => markMutation.mutate({ id: l.id, valid: true })}
+                          >
+                            ★
+                          </button>
+                        )}
                         <button
                           className="icon-btn"
                           title="Delete"
@@ -387,6 +407,15 @@ function Referrals() {
                   >
                     {checkingId === l.id ? "…" : "Check"}
                   </button>
+                  {l.status === "UNKNOWN" && (
+                    <button
+                      className="btn btn-sm"
+                      disabled={markMutation.isPending}
+                      onClick={() => markMutation.mutate({ id: l.id, valid: true })}
+                    >
+                      Valid
+                    </button>
+                  )}
                   <button className="btn btn-sm btn-danger" onClick={() => askDelete(l.id, l.code)}>
                     Delete
                   </button>

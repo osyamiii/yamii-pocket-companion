@@ -3,6 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { AsciiArt } from "@/components/ascii-art";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { lovable } from "@/integrations/lovable";
@@ -117,7 +118,8 @@ function AuthPage() {
         <Link to="/" aria-label="YAMII home" style={{ textDecoration: "none" }}>
           <Logo />
         </Link>
-        <div className="section-header" style={{ marginTop: 32 }}>
+        <AsciiArt art="eye" label="An eye drawn in text characters" />
+        <div className="section-header" style={{ marginTop: 24 }}>
           <h1>{title}</h1>
           <p>Your links stay private to your account</p>
         </div>

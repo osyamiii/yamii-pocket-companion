@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
+import { AsciiArt } from "@/components/ascii-art";
 import { Logo } from "@/components/logo";
 import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/head";
@@ -35,6 +36,7 @@ function Index() {
     <main className="auth-wrap">
       <div className="auth-box" style={{ maxWidth: 520 }}>
         <Logo />
+        <AsciiArt art="eye" label="An eye drawn in text characters" />
         <div className="hero-block" style={{ marginTop: 48 }}>
           <div className="eyebrow">YAMII / SYSTEM</div>
           <h1>

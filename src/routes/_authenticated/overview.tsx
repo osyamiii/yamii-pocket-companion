@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
+import { AsciiArt } from "@/components/ascii-art";
 import { RouteError, RouteNotFound } from "@/components/route-fallbacks";
 import { fmtDate, fmtTime } from "@/lib/format";
 import { pageHead } from "@/lib/head";
@@ -36,6 +37,8 @@ function Overview() {
         </h1>
         <p className="sub">Monitor. Verify. Organize. Swiss precision for Claude referral links.</p>
       </div>
+
+      <AsciiArt art="hands" label="Two hands reaching toward each other, in dots" />
 
       <div className="stats-grid" aria-live="polite">
         <div className="stat-cell">

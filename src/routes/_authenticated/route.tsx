@@ -21,9 +21,10 @@ const NAV = [
   { to: "/overview", idx: "01", label: "Overview", short: "Overview" },
   { to: "/referrals", idx: "02", label: "Referrals", short: "Referrals" },
   { to: "/verification", idx: "03", label: "Verification", short: "Verify" },
-  { to: "/activity", idx: "04", label: "Activity", short: "Activity" },
-  { to: "/discord", idx: "05", label: "Discord", short: "Discord" },
-  { to: "/settings", idx: "06", label: "Settings", short: "Settings" },
+  { to: "/valid", idx: "04", label: "Valid links", short: "Valid" },
+  { to: "/activity", idx: "05", label: "Activity", short: "Activity" },
+  { to: "/discord", idx: "06", label: "Discord", short: "Discord" },
+  { to: "/settings", idx: "07", label: "Settings", short: "Settings" },
 ] as const;
 
 function Clock() {

@@ -9,7 +9,7 @@ import { errorMessage, fmtDate } from "@/lib/format";
 import { pageHead } from "@/lib/head";
 import { activityQuery } from "@/lib/yamii.queries";
 
-const TYPES = ["ALL", "IMPORT", "CHECK", "DELETE", "DISCORD"] as const;
+const TYPES = ["ALL", "IMPORT", "CHECK", "MARK", "DELETE", "DISCORD"] as const;
 
 function asType(value: string | undefined) {
   return TYPES.find((t) => t === (value ?? "").toUpperCase()) ?? "ALL";

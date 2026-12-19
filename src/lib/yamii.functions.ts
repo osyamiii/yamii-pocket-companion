@@ -6,6 +6,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 import {
   CODE_RE,
+  MAX_AUTO,
   MAX_BATCH,
   MAX_IMPORT,
   STATUSES,
@@ -207,15 +208,42 @@ export const resetAll = createServerFn({ method: "POST" })
 
 export const getPendingIds = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { data, error } = await context.supabase
+  .inputValidator((d) =>
+    z
+      .object({
+        afterId: z.number().int().min(0).default(0),
+        limit: z.number().int().min(1).max(MAX_AUTO).default(MAX_BATCH),
+      })
+      .parse(d ?? {}),
+  )
+  .handler(async ({ data, context }) => {
+    const { data: rows, error } = await context.supabase
       .from("links")
       .select("id")
       .in("status", ["PENDING", "ERROR"])
+      .gt("id", data.afterId)
       .order("id", { ascending: true })
-      .limit(MAX_BATCH);
+      .limit(data.limit);
     if (error) fail("getPendingIds", error);
-    return data.map((r) => r.id);
+    return rows.map((r) => r.id);
+  });
+
+export const markLink = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.number().int().positive(), valid: z.boolean() }).parse(d))
+  .handler(async ({ data, context }) => {
+    // Only a person can confirm a link: the checker itself never returns VALID.
+    const status = data.valid ? "VALID" : "UNKNOWN";
+    const { data: rows, error } = await context.supabase
+      .from("links")
+      .update({ status, detail: data.valid ? "Confirmé manuellement." : "Confirmation retirée." })
+      .eq("id", data.id)
+      .select("code");
+    if (error) fail("markLink", error);
+    const row = rows[0];
+    if (!row) throw new Error("Lien introuvable");
+    await logActivity(context.supabase, "MARK", `${row.code} → ${status}`);
+    return { ok: true };
   });
 
 export const checkLink = createServerFn({ method: "POST" })

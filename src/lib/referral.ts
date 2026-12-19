@@ -6,6 +6,8 @@ export type LinkStatus = (typeof STATUSES)[number];
 
 /** Most links checked in one batch run. */
 export const MAX_BATCH = 15;
+/** Most links one counted automatic run may cover. */
+export const MAX_AUTO = 200;
 /** Pause between two checks of a batch run. */
 export const CHECK_DELAY_MS = 4000;
 /** Most links accepted by one import. */
