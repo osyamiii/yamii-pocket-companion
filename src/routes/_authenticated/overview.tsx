@@ -3,14 +3,19 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { AsciiArt } from "@/components/ascii-art";
 import { RouteError, RouteNotFound } from "@/components/route-fallbacks";
-import { fmtDate, fmtTime } from "@/lib/format";
+import { SignalChart } from "@/components/signal-chart";
+import { fmtTime } from "@/lib/format";
 import { pageHead } from "@/lib/head";
 import { activityQuery, statsQuery } from "@/lib/yamii.queries";
 
 const recentActivity = activityQuery("ALL", 10);
 
 export const Route = createFileRoute("/_authenticated/overview")({
-  head: () => pageHead("Overview", "Live statistics and recent activity for your referral links."),
+  head: () =>
+    pageHead(
+      "Signal",
+      "Tableau de suivi YAMII : répartition des statuts en ASCII et dernière activité.",
+    ),
   loader: ({ context }) =>
     Promise.all([
       context.queryClient.ensureQueryData(statsQuery),
@@ -27,18 +32,18 @@ function Overview() {
   const acts = activity.slice(0, 8);
 
   return (
-    <section className="section">
-      <div className="hero-block">
-        <div className="eyebrow">YAMII / SYSTEM</div>
-        <h1>
-          REFERRAL
-          <br />
-          MONITOR
-        </h1>
-        <p className="sub">Monitor. Verify. Organize. Swiss precision for Claude referral links.</p>
+    <section className="section signal-screen">
+      <div className="signal-heading">
+        <div className="hero-block">
+          <div className="eyebrow">[ YAMII_V4 / SYSTEM ]</div>
+          <h1>
+            READ
+            <br />
+            THE SIGNAL
+          </h1>
+        </div>
+        <AsciiArt art="eye" label="Œil dessiné en caractères ASCII" />
       </div>
-
-      <AsciiArt art="hands" label="Two hands reaching toward each other, in dots" />
 
       <div className="stats-grid" aria-live="polite">
         <div className="stat-cell">
@@ -63,38 +68,7 @@ function Overview() {
         </div>
       </div>
 
-      <div className="panel">
-        <div className="panel-header">
-          <span>System Overview</span>
-          <span>Last check {s.last_check ? fmtDate(s.last_check) : "—"}</span>
-        </div>
-        <div className="panel-body">
-          {s.total === 0 ? (
-            <div className="empty-state">No data yet. Import referral links to begin.</div>
-          ) : (
-            <div className="summary-grid">
-              <div>
-                Registered links <strong>{s.total}</strong>
-              </div>
-              <div>
-                Verified valid <strong className="text-valid">{s.valid}</strong>
-              </div>
-              <div>
-                Confirmed invalid <strong className="text-invalid">{s.invalid}</strong>
-              </div>
-              <div>
-                Indeterminate <strong className="text-unknown">{s.unknown}</strong>
-              </div>
-              <div>
-                Pending / Error <strong>{s.pending + s.error}</strong>
-              </div>
-              <div>
-                Activity events <strong>{s.activity_count}</strong>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
+      <SignalChart counts={s} />
 
       <div className="panel">
         <div className="panel-header">Recent Activity</div>

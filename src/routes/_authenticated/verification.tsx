@@ -1,23 +1,27 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { StatusBadge } from "@/components/status-badge";
+import { RouteError, RouteNotFound } from "@/components/route-fallbacks";
+import { SignalChart } from "@/components/signal-chart";
 import { errorMessage } from "@/lib/format";
 import { pageHead } from "@/lib/head";
-import { CHECK_DELAY_MS, MAX_AUTO, type LinkStatus } from "@/lib/referral";
+import { CHECK_DELAY_MS, MAX_AUTO, referralUrl, type LinkStatus } from "@/lib/referral";
 import { checkLink, getPendingIds } from "@/lib/yamii.functions";
-import { refreshData } from "@/lib/yamii.queries";
+import { refreshData, statsQuery } from "@/lib/yamii.queries";
 
 export const Route = createFileRoute("/_authenticated/verification")({
   head: () =>
     pageHead(
-      "Verification",
-      "Automatic checks of referral links: a set number, or continuous until you press stop.",
+      "Terminal",
+      "Terminal ASCII des vérifications YAMII : résultats, progression et répartition des statuts.",
     ),
+  loader: ({ context }) => context.queryClient.ensureQueryData(statsQuery),
   component: Verification,
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
 });
 
 interface LogLine {
@@ -33,6 +37,7 @@ const IDLE_POLL_MS = 5_000;
 
 function Verification() {
   const queryClient = useQueryClient();
+  const { data: stats } = useSuspenseQuery(statsQuery);
   const pendingFn = useServerFn(getPendingIds);
   const checkFn = useServerFn(checkLink);
   const [mode, setMode] = useState<Mode>("count");
@@ -130,17 +135,24 @@ function Verification() {
     target !== null ? Math.max(running ? 5 : 0, Math.round((done / target) * 100)) : 100;
 
   return (
-    <section className="section">
+    <section className="section signal-screen">
       <div className="section-header">
-        <h1>Verification</h1>
-        <p>Automatic checks · explicit signals only</p>
+        <p>[ YAMII_V4 / CONTROL ROOM ]</p>
+        <h1>
+          SIGNAL TERMINAL
+          <span className="terminal-cursor" aria-hidden="true">
+            _
+          </span>
+        </h1>
       </div>
 
-      <div className="panel">
+      <SignalChart counts={stats} />
+
+      <div className="panel signal-controls">
         <div className="panel-header">
-          <span>Auto Check</span>
+          <span>Contrôle / vérification</span>
           <span role="status">
-            {running ? `Running · ${done}${target ? `/${target}` : ""}` : "Idle"}
+            {running ? `EN COURS · ${done}${target ? `/${target}` : ""}` : "PRÊT"}
           </span>
         </div>
         <div className="panel-body">
@@ -156,7 +168,7 @@ function Verification() {
               disabled={running}
               onClick={() => setMode("count")}
             >
-              Set number
+              [ NOMBRE ]
             </button>
             <button
               className={`filter-btn${mode === "auto" ? " active" : ""}`}
@@ -164,14 +176,14 @@ function Verification() {
               disabled={running}
               onClick={() => setMode("auto")}
             >
-              Until I stop
+              [ CONTINU ]
             </button>
           </div>
 
           {mode === "count" ? (
             <div className="form-row">
               <label className="label" htmlFor="auto-count">
-                Number of links to check
+                Liens à vérifier
               </label>
               <input
                 className="input"
@@ -188,23 +200,22 @@ function Verification() {
             </div>
           ) : (
             <p className="note" style={{ marginTop: 0 }}>
-              Runs through every pending link, then keeps watching for new ones. It only stops when
-              you press Stop (or leave this page).
+              En continu jusqu’à Stop. Garde cette page ouverte.
             </p>
           )}
 
           <div className="form-actions">
             {running ? (
               <button className="btn btn-danger" onClick={() => (stop.current = true)}>
-                Stop
+                ■ STOP
               </button>
             ) : (
               <button className="btn btn-primary" onClick={() => void run()}>
-                Start
+                ▶ DÉMARRER
               </button>
             )}
             <Link className="btn" to="/valid">
-              Valid links
+              Liens valides ↗
             </Link>
           </div>
 
@@ -216,25 +227,66 @@ function Verification() {
           {waiting && <div className="note">{waiting}</div>}
 
           <p className="note">
-            One link at a time, {CHECK_DELAY_MS / 1000} s apart. A HTTP 200 alone never marks a link
-            VALID: pages with no invalidity message stay UNKNOWN, and you confirm them from the
-            Valid links page. Keep this page open during a run.
+            Intervalle {CHECK_DELAY_MS / 1000} s · UNKNOWN ≠ VALID · arrêt en quittant la page.
           </p>
-
-          <div className="verify-log">
-            {empty && (
-              <div style={{ color: "var(--text-dim)" }}>No pending or error links to check.</div>
-            )}
-            {log.map((x) => (
-              <div className="log-row" key={x.key}>
-                <StatusBadge status={x.status} />
-                <span>{x.code}</span>
-                <span style={{ color: "var(--text-dim)" }}>{x.detail}</span>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
+
+      <section className="panel signal-terminal" aria-labelledby="terminal-title">
+        <h2 className="panel-header" id="terminal-title">
+          <span>
+            <span className={running ? "signal-VALID" : "terminal-prefix"} aria-hidden="true">
+              ●{" "}
+            </span>
+            TERMINAL / OUTPUT
+          </span>
+          <span>{done.toString().padStart(3, "0")} RÉSULTAT(S)</span>
+        </h2>
+        <div
+          className="terminal-body"
+          role="log"
+          aria-label="Résultats de vérification"
+          tabIndex={0}
+        >
+          <div className="terminal-command">
+            ~/yamii $ watch --checks
+            <span className="terminal-cursor" aria-hidden="true">
+              _
+            </span>
+          </div>
+          {empty && <p className="terminal-message">&gt; Aucun lien en attente.</p>}
+          {!empty && log.length === 0 && (
+            <pre className="terminal-empty">
+              {
+                "┌──────────────────────────┐\n│  EN ATTENTE DE RÉSULTATS  │\n└──────────────────────────┘"
+              }
+            </pre>
+          )}
+          {log.map((line) => (
+            <div className="terminal-line" key={line.key}>
+              <span className="terminal-prefix" aria-hidden="true">
+                &gt;
+              </span>
+              <a
+                className="terminal-code"
+                href={referralUrl(line.code)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={referralUrl(line.code)}
+              >
+                {line.code} ↗
+              </a>
+              <span className={`terminal-status signal-${line.status}`}>{`{${line.status}}`}</span>
+              <span className="terminal-detail">{line.detail}</span>
+            </div>
+          ))}
+          {waiting && <p className="terminal-message">&gt; {waiting}</p>}
+        </div>
+        <footer className="terminal-footer">
+          <span>{running ? "[ EN COURS ]" : "[ PRÊT ]"}</span>
+          <span>YAMII / END OF TRANSMISSION</span>
+        </footer>
+      </section>
     </section>
   );
 }
