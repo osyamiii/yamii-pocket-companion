@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,6 +28,7 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## Project rules
@@ -38,4 +40,4 @@ use the editor.
 - **Link checks.** The fetched address is always rebuilt from the stored code (`referralUrl`), never taken from the `url` column. Why: prevents the server from fetching arbitrary addresses.
 - **Batch checks.** The browser drives batches one link at a time with a pause; no long-running server request. Why: server requests must stay short.
 - **Styling.** Component classes ported from the original stylesheet live in `src/styles.css` under `@layer components` and use the tokens in `:root`; no rounded corners. Why: keeps the original Swiss Brutalist design in one place.
-- **Sections.** Each section is its own route under `src/routes/_authenticated/`; filters and sort live in the URL.
+- **Sections.** Authenticated tools share one mounted console at `/overview`; internal anchors preserve the active terminal. Legacy section URLs redirect to console anchors; filters and sort live in the console URL. Why: moving between tools must not interrupt a run.

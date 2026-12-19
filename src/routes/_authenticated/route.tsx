@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, Outlet, createFileRoute, redirect, useRouterState } from "@tanstack/react-router";
+import { Link, Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { Logo } from "@/components/logo";
@@ -50,10 +50,9 @@ function Clock() {
 function AppShell() {
   const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const stats = useQuery(statsQuery);
   const total = stats.data?.total ?? 0;
-  const title = NAV.find((n) => pathname.startsWith(n.to))?.label ?? "YAMII";
+  const title = "YAMII / CONSOLE";
 
   async function signOut() {
     await queryClient.cancelQueries();
@@ -71,7 +70,14 @@ function AppShell() {
           </div>
           <nav className="nav">
             {NAV.map((n) => (
-              <Link key={n.to} to={n.to} className="nav-item" activeProps={{ className: "active" }}>
+              <Link
+                key={n.to}
+                to="/overview"
+                hash={n.to.slice(1)}
+                search={(prev) => ({ ...prev })}
+                resetScroll={false}
+                className="nav-item"
+              >
                 <span className="idx">{n.idx}</span> {n.label}
               </Link>
             ))}
@@ -106,7 +112,13 @@ function AppShell() {
       <nav className="mobile-nav" aria-label="Mobile navigation">
         <div className="mobile-nav-inner">
           {NAV.map((n) => (
-            <Link key={n.to} to={n.to} activeProps={{ className: "active" }}>
+            <Link
+              key={n.to}
+              to="/overview"
+              hash={n.to.slice(1)}
+              search={(prev) => ({ ...prev })}
+              resetScroll={false}
+            >
               {n.short}
             </Link>
           ))}

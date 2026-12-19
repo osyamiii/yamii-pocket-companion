@@ -1583,3 +1583,35 @@
     }
   }
 }
+
+@layer components {
+  .single-console {
+    display: grid;
+    gap: 48px;
+    min-width: 0;
+  }
+  .console-section {
+    scroll-margin-top: 84px;
+    min-width: 0;
+  }
+  .console-section > .section {
+    margin-bottom: 0;
+  }
+  .single-console .section-header h2 {
+    font-family: var(--font-mono);
+    font-size: clamp(20px, 3vw, 30px);
+    letter-spacing: -1px;
+  }
+  .single-console > .console-section + .console-section {
+    border-top: 1px dashed var(--border-strong);
+    padding-top: 32px;
+  }
+  @media (max-width: 768px) {
+    .single-console {
+      gap: 28px;
+    }
+    .console-section {
+      scroll-margin-top: 72px;
+    }
+  }
+}
