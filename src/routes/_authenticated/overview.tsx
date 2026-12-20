@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { Suspense } from "react";
 
 import { AsciiArt } from "@/components/ascii-art";
 import { RouteError, RouteNotFound } from "@/components/route-fallbacks";
@@ -88,7 +89,9 @@ function Overview() {
         <Referrals />
       </section>
       <section id="activity" className="console-section" aria-label="Activité">
-        <Activity />
+        <Suspense fallback={<p role="status">Chargement de l’activité…</p>}>
+          <Activity />
+        </Suspense>
       </section>
       <section id="discord" className="console-section" aria-label="Discord">
         <Discord />

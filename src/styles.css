@@ -1610,6 +1610,19 @@
     .single-console {
       gap: 28px;
     }
+    .single-console .toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      min-width: 0;
+    }
+    .single-console .toolbar > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .single-console .filter-group {
+      max-width: 100%;
+      overflow-x: auto;
+    }
     .console-section {
       scroll-margin-top: 72px;
     }

@@ -74,6 +74,7 @@ function AppShell() {
                 key={n.to}
                 to="/overview"
                 hash={n.to.slice(1)}
+                activeOptions={{ includeHash: true, includeSearch: false }}
                 search={(prev) => ({ ...prev })}
                 resetScroll={false}
                 className="nav-item"
@@ -116,6 +117,7 @@ function AppShell() {
               key={n.to}
               to="/overview"
               hash={n.to.slice(1)}
+              activeOptions={{ includeHash: true, includeSearch: false }}
               search={(prev) => ({ ...prev })}
               resetScroll={false}
             >
